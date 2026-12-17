@@ -48,6 +48,28 @@ npm run report
 
 https://hmm-landing.vercel.app/?utm_source=instagram&utm_medium=paid_social&utm_campaign=launch_test&utm_content=creative_a
 
-Meta 광고를 켜는 것만으로 이 보고서가 광고 관리자에 연동되지는 않습니다. 이 저장소에는 Pixel ID가 없습니다. 별도로 픽셀이 설정된 경우에만 신규 이메일 저장 성공 후 `Lead`를 호출하며 이메일은 이벤트에 포함하지 않습니다. 1·3·5초 지표는 현재 자체 보고서용입니다. 메타에서 사용하려면 픽셀/맞춤 이벤트 연동 및 이벤트 관리자 검증이 추가로 필요합니다.
+Meta 픽셀 `1171611725503455`(HMM Landing, m1_2_hmm)를 연결했습니다. 방문자가 광고 측정을 허용한 뒤에만 SDK를 로드합니다. 거부해도 이메일 신청과 자체 집계는 이용할 수 있습니다. 선택은 90일간 브라우저에 저장하고 하단 광고 측정 설정에서 변경합니다. 이메일 자동 매칭과 자동 이벤트 수집을 끄고 명시한 이벤트만 전송합니다.
 
 운영 API 검증: `node --env-file=.env.local scripts/verify-live.mjs`는 예약 예시 이메일로 저장·중복·UTM·위치·90일 TTL·초 단위 체류 기록을 확인한 뒤 생성한 테스트 기록을 삭제합니다.
+
+## 메타 픽셀 이벤트
+
+| 이벤트 | 발생 조건 |
+|---|---|
+| PageView | 광고 측정 허용 후 페이지당 1회 |
+| HMMHeroClick / HMMBottomClick | 해당 위치의 신청 버튼 클릭 |
+| HMMFormStart | 팝업을 연 뒤 처음 이메일을 입력할 때. 값은 전송하지 않음 |
+| Lead | 새 이메일의 서버 저장이 성공한 경우만. 중복·실패 제외 |
+| HMMEngaged1s / HMMEngaged3s / HMMEngaged5s | 허용 이후 화면이 실제 보인 누적 시간 기준, 페이지당 각 1회 |
+
+Meta에는 정해진 이벤트 이름과 버튼 위치·구간 초만 보냅니다. 자동 고급 매칭은 메타 설정에서 꺼 두었고 `autoConfig=false`로 자동 폼·버튼 정보 수집을 차단합니다. CAPI는 설정하지 않았습니다.
+
+메타 체류 지표는 허용 이후부터, 자체 보고서는 페이지 진입부터 측정하므로 수치가 다를 수 있습니다. 광고 차단·미동의·브라우저 제한 때문에 Meta와 DB의 신청 수가 일치하지 않을 수 있습니다. 광고 관리자 귀속 결과는 광고를 거쳐 들어온 방문과 해당 계정의 기여 설정을 따릅니다.
+
+광고 링크의 URL 매개변수 예시(광고 관리자 URL parameters 입력란):
+
+```text
+utm_source={{site_source_name}}&utm_medium=paid_social&utm_campaign={{campaign.id}}&utm_term={{adset.id}}&utm_content={{ad.id}}
+```
+
+픽셀 기본 이벤트 확인: [HMM Landing 이벤트 관리자](https://eventsmanager.facebook.com/events_manager2/list/dataset/1171611725503455/overview?business_id=1417167990190907). 테스트 이벤트에서 방문·체류·버튼·저장 성공 후 Lead를 확인합니다.

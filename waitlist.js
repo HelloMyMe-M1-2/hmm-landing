@@ -11,6 +11,7 @@
   const utm = Object.fromEntries(['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id'].filter(key => params.has(key)).map(key => [key, params.get(key).slice(0, 200)]));
   let button = 'hero', pending = false, visibleMs = 0;
   let visibleSince = document.hidden ? null : performance.now();
+  let formStarted = false;
   let clicks = { hero: 0, bottom: 0 };
   const seconds = () => Math.floor((visibleMs + (visibleSince === null ? 0 : performance.now() - visibleSince)) / 1000);
   const context = () => ({ session_id: session, utm, button });
@@ -46,15 +47,20 @@
   document.querySelectorAll('[data-open-signup]').forEach(trigger => trigger.addEventListener('click', () => {
     button = trigger.dataset.openSignup;
     clicks[button] += 1;
+    window.HMMMeta?.track(button === 'hero' ? 'HMMHeroClick' : 'HMMBottomClick', { button });
     track();
     // Keep the current form while a request is in flight, including after Escape.
     if (!pending) {
+      formStarted = false;
       form.reset(); form.hidden = false; intro.hidden = false; success.hidden = true;
       status.hidden = true; status.textContent = '';
     }
     dialog.showModal();
     if (!pending) document.getElementById('signup-email').focus();
   }));
+  form.elements.email.addEventListener('input', () => {
+    if (!formStarted) { formStarted = true; window.HMMMeta?.track('HMMFormStart', { button }); }
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (pending || !form.reportValidity()) return;
@@ -73,8 +79,8 @@
       }
       form.hidden = true; intro.hidden = true; success.hidden = false;
       document.getElementById('signup-success-title').focus();
-      // Only use an already-configured Meta Pixel. Never include the email.
-      if (typeof window.fbq === 'function') window.fbq('track', 'Lead', { content_name: 'launch_waitlist', button: request.button });
+      // A Lead represents a newly saved signup; errors and duplicates never reach this line.
+      window.HMMMeta?.track('Lead', { button: request.button });
     } catch (error) {
       status.textContent = error.message === 'Failed to fetch' ? '연결을 확인하고 다시 시도해 주세요.' : error.message;
       status.hidden = false;
