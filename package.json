@@ -1,0 +1,7 @@
+{
+  "name": "hmm-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node scripts/build.mjs", "test": "node --test", "dev": "node scripts/dev.mjs", "report": "node --env-file=.env.local scripts/report.mjs"},
+  "engines": {"node": "24.x"}
+}
