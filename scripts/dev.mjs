@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import signup from '../api/signup.js';
 import events from '../api/events.js';
-const files = { '/': ['index.html', 'text/html'], '/waitlist.js': ['waitlist.js', 'text/javascript'], '/waitlist.css': ['waitlist.css', 'text/css'] };
+const files = { '/meta-pixel.js': ['meta-pixel.js', 'text/javascript'], '/': ['index.html', 'text/html'], '/waitlist.js': ['waitlist.js', 'text/javascript'], '/waitlist.css': ['waitlist.css', 'text/css'] };
 http.createServer(async (req, res) => {
   if (['/api/signup', '/api/events'].includes(req.url)) {
     let data = ''; for await (const chunk of req) { data += chunk; if (data.length > 4096) { res.writeHead(413).end(); return; } }
